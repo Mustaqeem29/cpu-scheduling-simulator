@@ -1,0 +1,4 @@
+# CPU Scheduling Simulator - Dependencies
+tabulate>=0.8.9
+matplotlib>=3.0.0
+numpy>=1.20.0
