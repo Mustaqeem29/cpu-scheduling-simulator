@@ -42,22 +42,33 @@ A Python-based CPU scheduling simulator that implements, visualizes, and compare
 ## 🚀 Installation
 
 1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/<your-username>/cpu-scheduling-simulator.git
+   ```cmd
+   git clone https://github.com/Mustaqeem29/cpu-scheduling-simulator.git
    cd cpu-scheduling-simulator
    ```
 
-2. **Create a virtual environment (recommended):**
-   ```bash
+2. **Create and activate a virtual environment (recommended):**
+
+   **Windows (CMD):**
+   ```cmd
    python -m venv .venv
-   # Windows
-   .venv\Scripts\activate
-   # macOS / Linux
+   .venv\Scripts\activate.bat
+   ```
+
+   **Windows (PowerShell):**
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+
+   **macOS / Linux:**
+   ```bash
+   python3 -m venv .venv
    source .venv/bin/activate
    ```
 
 3. **Install dependencies:**
-   ```bash
+   ```cmd
    pip install -r requirements.txt
    ```
 
@@ -147,6 +158,9 @@ FCFS Scheduling Results:
 Average Turnaround Time: 5.33
 Average Waiting Time:    2.33
 ```
+
+### Sample GUI Output
+![CPU Scheduling Simulator GUI](assets/gui_screenshot.png)
 
 ---
 
