@@ -17,7 +17,9 @@ from SJF import SJF
 from comparison import count_context_switches, extract_metrics_fcfs, extract_metrics_priority, extract_metrics_rr, generate_workload_explanation
 
 PROCESS_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4", "#ec4899", "#84cc16", "#6366f1", "#f97316"]
-BG_COLOR, CARD_BG, BORDER_COLOR, IDLE_BG = "#f8fafc", "#ffffff", "#cbd5e1", "#e2e8f0"
+BG_COLOR, CARD_BG, BORDER_COLOR, IDLE_BG = "#f4f6f5", "#ffffff", "#cbd5d1", "#e5e7eb"
+DARK_GREEN, PRIMARY_GREEN, PRIMARY_HOVER, PRIMARY_PRESS = "#0f3d26", "#16803c", "#126630", "#0d4d24"
+TEXT_DARK, TEXT_MUTED, ROW_ALT_BG = "#111827", "#6b7280", "#f3f7f4"
 
 # --- LOGIC & ALGORITHM RUNNERS ---
 
@@ -176,20 +178,29 @@ class SchedulerApp(ttk.Frame):
             try: top.configure(background=BG_COLOR)
             except (tk.TclError, AttributeError): pass
 
-    # Sets up modern ttk theme and component styles
+    # Sets up modern dark-green & white ttk theme and component styles
     def setup_styles(self):
         self.style = ttk.Style()
         try: self.style.theme_use("clam")
         except tk.TclError: pass
-        self.style.configure(".", background=BG_COLOR, font=("Segoe UI", 9))
+        self.style.configure(".", background=BG_COLOR, foreground=TEXT_DARK, font=("Segoe UI", 9))
         self.style.configure("TFrame", background=BG_COLOR)
-        self.style.configure("TLabelframe", background=BG_COLOR, bordercolor=BORDER_COLOR)
-        self.style.configure("TLabelframe.Label", background=BG_COLOR, foreground="#1e293b", font=("Segoe UI", 9, "bold"))
-        self.style.configure("Accent.TButton", font=("Segoe UI", 10, "bold"), background="#2563eb", foreground="#ffffff", padding=(10, 5))
-        self.style.map("Accent.TButton", background=[("active", "#1d4ed8"), ("pressed", "#1e40af")])
-        self.style.configure("Treeview", font=("Segoe UI", 9), rowheight=25, background="#ffffff", fieldbackground="#ffffff")
-        self.style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#e2e8f0", foreground="#0f172a")
-        self.style.configure("TNotebook.Tab", font=("Segoe UI", 9, "bold"), padding=[14, 5])
+        self.style.configure("TLabelframe", background=CARD_BG, bordercolor=DARK_GREEN, borderwidth=1)
+        self.style.configure("TLabelframe.Label", background=DARK_GREEN, foreground="#ffffff", font=("Segoe UI", 9, "bold"), padding=(8, 3))
+        self.style.configure("TButton", font=("Segoe UI", 9), background="#e5e7eb", foreground=TEXT_DARK, bordercolor=BORDER_COLOR, padding=(8, 4))
+        self.style.map("TButton", background=[("active", "#d1d5db"), ("pressed", "#cbd5e1")])
+        self.style.configure("Accent.TButton", font=("Segoe UI", 9, "bold"), background=PRIMARY_GREEN, foreground="#ffffff", bordercolor=DARK_GREEN, padding=(10, 5))
+        self.style.map("Accent.TButton", background=[("active", PRIMARY_HOVER), ("pressed", PRIMARY_PRESS)], foreground=[("active", "#ffffff")])
+        self.style.configure("TEntry", fieldbackground="#ffffff", foreground=TEXT_DARK, bordercolor=BORDER_COLOR, insertcolor=TEXT_DARK)
+        self.style.configure("TCombobox", fieldbackground="#ffffff", background="#e5e7eb", foreground=TEXT_DARK, bordercolor=BORDER_COLOR)
+        self.style.map("TCombobox", fieldbackground=[("readonly", "#ffffff"), ("disabled", "#f3f4f6")], foreground=[("disabled", TEXT_MUTED)])
+        self.style.configure("Treeview", font=("Segoe UI", 9), rowheight=25, background="#ffffff", fieldbackground="#ffffff", foreground=TEXT_DARK, bordercolor=BORDER_COLOR)
+        self.style.map("Treeview", background=[("selected", PRIMARY_GREEN)], foreground=[("selected", "#ffffff")])
+        self.style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#e8ecea", foreground=TEXT_DARK, bordercolor=BORDER_COLOR)
+        self.style.map("Treeview.Heading", background=[("active", "#d8e0dc")])
+        self.style.configure("TNotebook", background=BG_COLOR, bordercolor=BORDER_COLOR)
+        self.style.configure("TNotebook.Tab", font=("Segoe UI", 9, "bold"), padding=[14, 6], background="#e5e7eb", foreground=TEXT_DARK)
+        self.style.map("TNotebook.Tab", background=[("selected", PRIMARY_GREEN), ("active", "#d1d5db")], foreground=[("selected", "#ffffff"), ("active", TEXT_DARK)])
 
     # Constructs main two-panel layout
     def build_ui(self):
@@ -221,12 +232,15 @@ class SchedulerApp(ttk.Frame):
         btn_bar = ttk.Frame(form)
         btn_bar.grid(row=2, column=0, columnspan=4, pady=(6, 2), sticky="ew")
         for txt, cmd in [("Add Process", self.on_add), ("Delete Selected", self.on_del), ("Clear All", self.on_clear)]:
-            ttk.Button(btn_bar, text=txt, command=cmd).pack(side="left", expand=True, fill="x", padx=1)
+            btn_style = "Accent.TButton" if txt == "Add Process" else "TButton"
+            ttk.Button(btn_bar, text=txt, style=btn_style, command=cmd).pack(side="left", expand=True, fill="x", padx=1)
 
         t_frame = ttk.LabelFrame(parent, text=" Current Processes ", padding=6)
         t_frame.pack(fill="both", expand=True, padx=4, pady=4)
         cols = [("PID", "PID"), ("Arrival", "Arrival"), ("Burst", "Burst"), ("Priority", "Priority")]
         t_box, self.proc_tree = make_tree(t_frame, cols, {"PID": 55, "Arrival": 65, "Burst": 65, "Priority": 65})
+        self.proc_tree.tag_configure("even", background="#ffffff")
+        self.proc_tree.tag_configure("odd", background=ROW_ALT_BG)
         t_box.pack(fill="both", expand=True)
         self.proc_tree.bind("<<TreeviewSelect>>", self.on_select)
         ttk.Button(t_frame, text="📁 Load CSV Dataset...", command=self.on_load_csv).pack(fill="x", pady=(5, 0))
@@ -268,18 +282,20 @@ class SchedulerApp(ttk.Frame):
 
         # Results Tab
         cards = ttk.Frame(self.tab_results); cards.pack(fill="x", pady=(0, 8))
-        self.card_wt = make_card(cards, "AVERAGE WAITING TIME", "#2563eb")
-        self.card_tat = make_card(cards, "AVERAGE TURNAROUND TIME", "#059669")
-        self.card_rt = make_card(cards, "AVERAGE RESPONSE TIME", "#d97706")
+        self.card_wt = make_card(cards, "AVERAGE WAITING TIME", PRIMARY_GREEN)
+        self.card_tat = make_card(cards, "AVERAGE TURNAROUND TIME", DARK_GREEN)
+        self.card_rt = make_card(cards, "AVERAGE RESPONSE TIME", "#15803d")
         for c in (self.card_wt, self.card_tat, self.card_rt): c.pack(side="left", fill="both", expand=True, padx=2)
 
         res_box = ttk.LabelFrame(self.tab_results, text=" Execution Results ", padding=6); res_box.pack(fill="both", expand=True)
         r_cols = [("PID", "PID"), ("Arrival", "Arrival"), ("Burst", "Burst"), ("Priority", "Priority"), ("Completion", "Completion"), ("Turnaround", "Turnaround"), ("Waiting", "Waiting")]
         r_tree_frame, self.res_tree = make_tree(res_box, r_cols, {"PID": 70, "Arrival": 85, "Burst": 85, "Priority": 70, "Completion": 110, "Turnaround": 110, "Waiting": 95})
+        self.res_tree.tag_configure("even", background="#ffffff")
+        self.res_tree.tag_configure("odd", background=ROW_ALT_BG)
         r_tree_frame.pack(fill="both", expand=True)
 
         # Gantt Tab
-        self.gantt_title = ttk.Label(self.tab_gantt, text="Gantt Timeline", font=("Segoe UI", 10, "bold"))
+        self.gantt_title = ttk.Label(self.tab_gantt, text="Gantt Timeline", font=("Segoe UI", 10, "bold"), foreground=DARK_GREEN)
         self.gantt_title.pack(anchor="w", pady=(0, 4))
         g_wrap = ttk.Frame(self.tab_gantt, relief="solid", borderwidth=1); g_wrap.pack(fill="both", expand=True)
         self.gantt_canvas = tk.Canvas(g_wrap, bg="#ffffff", highlightthickness=0)
@@ -290,15 +306,17 @@ class SchedulerApp(ttk.Frame):
         self.draw_gantt("", [])
 
         # Comparison Tab
-        self.banner = tk.Frame(self.tab_comp, bg="#ecfdf5", relief="solid", bd=1, highlightbackground="#10b981")
+        self.banner = tk.Frame(self.tab_comp, bg="#eaf4ee", relief="solid", bd=1, highlightbackground=PRIMARY_GREEN)
         self.banner.pack(fill="x", pady=(0, 6), ipady=4)
-        self.banner_lbl = tk.Label(self.banner, text="Run 'Compare All' to evaluate algorithms.", font=("Segoe UI", 9, "bold"), fg="#047857", bg="#ecfdf5")
+        self.banner_lbl = tk.Label(self.banner, text="Run 'Compare All' to evaluate algorithms.", font=("Segoe UI", 9, "bold"), fg=DARK_GREEN, bg="#eaf4ee")
         self.banner_lbl.pack()
 
         c_box = ttk.LabelFrame(self.tab_comp, text=" Cross-Algorithm Comparison ", padding=6); c_box.pack(fill="x", pady=(0, 6))
         c_cols = [("Algorithm", "Algorithm"), ("AvgWT", "Avg Waiting"), ("AvgTAT", "Avg Turnaround"), ("AvgRT", "Avg Response"), ("CS", "Context Switches")]
         c_frame, self.comp_tree = make_tree(c_box, c_cols, {"Algorithm": 160, "AvgWT": 110, "AvgTAT": 120, "AvgRT": 110, "CS": 110}, scroll=False)
-        self.comp_tree.tag_configure("winner", background="#f0fdf4", font=("Segoe UI", 9, "bold"))
+        self.comp_tree.tag_configure("even", background="#ffffff")
+        self.comp_tree.tag_configure("odd", background=ROW_ALT_BG)
+        self.comp_tree.tag_configure("winner", background="#dcfce7", foreground=DARK_GREEN, font=("Segoe UI", 9, "bold"))
         c_frame.pack(fill="x", expand=True)
 
         split = ttk.PanedWindow(self.tab_comp, orient="horizontal"); split.pack(fill="both", expand=True)
@@ -311,9 +329,9 @@ class SchedulerApp(ttk.Frame):
     def on_algo_change(self):
         algo = self.algo_var.get()
         is_rr, is_prio = algo in ("Round Robin", "Compare All"), algo in ("Priority (Preemptive)", "Compare All")
-        self.q_ent.config(state="normal" if is_rr else "disabled"); self.q_lbl.config(foreground="#0f172a" if is_rr else "#94a3b8")
-        self.obj_cb.config(state="readonly" if algo == "Compare All" else "disabled"); self.obj_lbl.config(foreground="#0f172a" if algo == "Compare All" else "#94a3b8")
-        self.prio_ent.config(state="normal" if is_prio else "disabled"); self.prio_lbl.config(foreground="#0f172a" if is_prio else "#94a3b8")
+        self.q_ent.config(state="normal" if is_rr else "disabled"); self.q_lbl.config(foreground=TEXT_DARK if is_rr else TEXT_MUTED)
+        self.obj_cb.config(state="readonly" if algo == "Compare All" else "disabled"); self.obj_lbl.config(foreground=TEXT_DARK if algo == "Compare All" else TEXT_MUTED)
+        self.prio_ent.config(state="normal" if is_prio else "disabled"); self.prio_lbl.config(foreground=TEXT_DARK if is_prio else TEXT_MUTED)
         self.proc_tree["displaycolumns"] = ("PID", "Arrival", "Burst", "Priority") if is_prio else ("PID", "Arrival", "Burst")
         self.res_tree["displaycolumns"] = ("PID", "Arrival", "Burst", "Priority", "Completion", "Turnaround", "Waiting") if is_prio else ("PID", "Arrival", "Burst", "Completion", "Turnaround", "Waiting")
 
@@ -333,7 +351,8 @@ class SchedulerApp(ttk.Frame):
     def on_add(self):
         ok, res = validate_entry(self.pid_ent.get(), self.arr_ent.get(), self.burst_ent.get(), self.prio_ent.get(), [p[0] for p in self.processes])
         if not ok: return messagebox.showerror("Validation Error", res)
-        self.processes.append(res); self.proc_tree.insert("", "end", values=res)
+        self.processes.append(res)
+        self.proc_tree.insert("", "end", values=res, tags=("even" if len(self.processes) % 2 == 1 else "odd",))
         for e in (self.pid_ent, self.arr_ent, self.burst_ent, self.prio_ent): e.delete(0, "end")
         self.pid_ent.insert(0, str(max(p[0] for p in self.processes) + 1))
         self.status.config(text=f"Added Process P{res[0]}")
@@ -362,7 +381,7 @@ class SchedulerApp(ttk.Frame):
         try: self.processes = load_csv(path)
         except Exception as err: return messagebox.showerror("CSV Error", str(err))
         self.proc_tree.delete(*self.proc_tree.get_children())
-        for p in self.processes: self.proc_tree.insert("", "end", values=p)
+        for idx, p in enumerate(self.processes): self.proc_tree.insert("", "end", values=p, tags=("even" if idx % 2 == 0 else "odd",))
         self.status.config(text=f"Loaded {len(self.processes)} processes from {os.path.basename(path)}")
 
     # Resets output displays and figures
@@ -370,8 +389,8 @@ class SchedulerApp(ttk.Frame):
         for tree in (self.res_tree, self.comp_tree): tree.delete(*tree.get_children())
         for card in (self.card_wt, self.card_tat, self.card_rt): card.val.config(text="—")
         self.draw_gantt("", [])
-        self.banner.config(bg="#ecfdf5", highlightbackground="#10b981")
-        self.banner_lbl.config(text="Run 'Compare All' to evaluate algorithms.", fg="#047857", bg="#ecfdf5")
+        self.banner.config(bg="#eaf4ee", highlightbackground=PRIMARY_GREEN)
+        self.banner_lbl.config(text="Run 'Compare All' to evaluate algorithms.", fg=DARK_GREEN, bg="#eaf4ee")
         self.exp_text.config(state="normal"); self.exp_text.delete("1.0", "end")
         self.exp_text.insert("end", "Workload explanation will appear here after Compare All.\n")
         self.exp_text.config(state="disabled")
@@ -381,8 +400,8 @@ class SchedulerApp(ttk.Frame):
     # Helper to populate Results tab and metrics cards
     def update_results_tab(self, res, title):
         self.res_tree.delete(*self.res_tree.get_children())
-        for row in normalize_result_rows(res["name"], res["data"], self.processes):
-            self.res_tree.insert("", "end", values=row)
+        for idx, row in enumerate(normalize_result_rows(res["name"], res["data"], self.processes)):
+            self.res_tree.insert("", "end", values=row, tags=("even" if idx % 2 == 0 else "odd",))
         self.card_wt.val.config(text=f"{res['avg_wt']:.2f}")
         self.card_tat.val.config(text=f"{res['avg_tat']:.2f}")
         self.card_rt.val.config(text=f"{res['avg_rt']:.2f}")
@@ -411,16 +430,16 @@ class SchedulerApp(ttk.Frame):
         results, winners, exp, key = run_compare_all(self.processes, q, obj)
         w_names, b_val = ", ".join(w["name"] for w in winners), winners[0][key]
         is_tie = len(winners) > 1
-        self.banner.config(bg="#eff6ff" if is_tie else "#ecfdf5", highlightbackground="#3b82f6" if is_tie else "#10b981")
+        self.banner.config(bg="#f0fdf4" if is_tie else "#eaf4ee", highlightbackground="#15803d" if is_tie else PRIMARY_GREEN)
         self.banner_lbl.config(
             text=f"🤝 TIE: {w_names} | Equal {obj}: {b_val:.2f} time units" if is_tie else f"🏆 WINNER: {w_names} | Lowest {obj}: {b_val:.2f} time units",
-            fg="#1e40af" if is_tie else "#047857", bg="#eff6ff" if is_tie else "#ecfdf5"
+            fg=DARK_GREEN, bg="#f0fdf4" if is_tie else "#eaf4ee"
         )
         self.comp_tree.delete(*self.comp_tree.get_children())
         b_wt, b_tat = min(r["avg_wt"] for r in results), min(r["avg_tat"] for r in results)
         b_rt, b_cs = min(r["avg_rt"] for r in results), min(r["context_switches"] for r in results)
-        for r in results:
-            tag = ("winner",) if any(w["name"] == r["name"] for w in winners) else ()
+        for idx, r in enumerate(results):
+            tag = ("winner",) if any(w["name"] == r["name"] for w in winners) else ("even" if idx % 2 == 0 else "odd",)
             self.comp_tree.insert("", "end", values=(
                 r["name"],
                 f"{r['avg_wt']:.2f}" + (" [Best]" if abs(r["avg_wt"] - b_wt) < 1e-9 else ""),
